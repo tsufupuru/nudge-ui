@@ -4,57 +4,80 @@
 <meta charset="UTF-8">
 <title>完了率のデモ — 申込フォーム</title>
 <style>
-  :root{
-    --bg:#eef1f4; --surface:#fff; --ink:#20242a; --sub:#667080;
-    --accent:#0e7a5f; --accent-deep:#0a5c47; --line:#dde3ea; --pin:#c026d3;
-  }
+  /* 題材: 観葉植物の定期便の申込。園芸店の静けさ(深緑・生成りの紙・明朝)から設計。
+     トークン: 深緑#24402e / 生成り#fbfbf6 / インク#232a24 / 若葉#9dc08b / 自動入力の地#eef4e4 */
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--ink);width:1200px;height:800px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .sheet{width:640px;background:var(--surface);border-radius:20px;padding:44px 52px;box-shadow:0 10px 40px rgba(32,36,42,.12);position:relative}
-  .steps{display:flex;align-items:center;gap:0;margin-bottom:10px}
-  .step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sub)}
-  .dot{width:28px;height:28px;border-radius:50%;background:#e6ebf0;color:#8a94a2;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
-  .step.done .dot{background:var(--accent);color:#fff}
-  .step.now .dot{background:#fff;border:3px solid var(--accent);color:var(--accent)}
-  .step.now{color:var(--ink)}
-  .bar{flex:1;height:3px;background:#e6ebf0;margin:0 10px}
-  .bar.done{background:var(--accent)}
-  .left{font-size:13px;color:var(--sub);margin-bottom:28px}
-  .left b{color:var(--accent-deep)}
-  h1{font-size:23px;font-weight:800;margin-bottom:22px}
-  .field{margin-bottom:18px}
-  label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
-  input{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-  input.auto{background:#f0faf6;border-color:#bfe3d6}
-  .hint{font-size:12px;color:var(--accent-deep);margin-top:5px;font-weight:600}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .actions{display:flex;gap:14px;margin-top:30px;align-items:center}
-  .next{flex:1;padding:16px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--accent-deep)}
-  .back{padding:16px 22px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font-size:15px;font-weight:700;cursor:pointer}
-  .pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--pin);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(192,38,211,.18);z-index:9}
+  :root{
+    --deep:#24402e; --paper:#fbfbf6; --ink:#232a24; --sub:#66705f;
+    --leaf:#9dc08b; --autofill:#eef4e4; --line:#b9c2b0;
+  }
+  body{width:1200px;height:565px;overflow:hidden;display:flex;color:var(--ink);
+    font-family:"BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;background:var(--paper)}
+  .mincho{font-family:"BIZ UDPMincho Medium","Yu Mincho","Hiragino Mincho ProN",serif}
+
+  /* 左: 進捗パネル */
+  .side{width:380px;background:var(--deep);color:#f2f5ee;padding:52px 48px;display:flex;flex-direction:column;position:relative}
+  .brand{font-size:30px;letter-spacing:.3em;margin-bottom:8px}
+  .brand-sub{font-size:13px;color:#c3d0bc;letter-spacing:.08em;margin-bottom:64px}
+  .steps{display:flex;flex-direction:column;gap:0;position:relative}
+  .step{display:flex;align-items:flex-start;gap:16px;padding:0 0 44px;position:relative}
+  .step::before{content:"";position:absolute;left:14px;top:30px;bottom:6px;width:1.5px;background:#4a614f}
+  .step:last-child::before{display:none}
+  .mark{width:29px;height:29px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:700;border:2px solid #5d7561;color:#b4c1ad}
+  .step.done .mark{background:var(--leaf);border-color:var(--leaf);color:var(--deep)}
+  .step.now .mark{border-color:#fff;color:#fff}
+  .sname{font-size:15.5px;color:#aebaa7;padding-top:4px}
+  .step.now .sname{color:#fff;font-weight:700}
+  .step.done .sname{color:#cdd8c6}
+  .remain{margin-top:auto;font-size:14.5px;color:#e9efe3;border-top:1px solid #4a614f;padding-top:20px}
+  .remain b{font-size:17px;color:#fff}
+
+  /* 右: フォーム */
+  .form{flex:1;padding:56px 90px 0 70px;position:relative}
+  h1{font-size:25px;font-weight:600;letter-spacing:.06em;margin-bottom:34px}
+  .field{margin-bottom:22px;position:relative;max-width:560px}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;letter-spacing:.04em}
+  input{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:2px;
+    background:#fff;color:var(--ink);font-family:inherit}
+  input:focus{outline:2px solid var(--deep);outline-offset:1px}
+  input.auto{background:var(--autofill);border-color:#93a886}
+  .hint{font-size:12.5px;color:#305c3b;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:560px}
+  .grid .field{margin-bottom:0}
+  .actions{display:flex;align-items:center;gap:28px;margin-top:40px;max-width:560px;position:relative}
+  .next{flex:1;padding:17px;border:none;border-radius:2px;background:var(--deep);color:#fff;
+    font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em}
+  .back{font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  .pin{position:absolute;width:28px;height:28px;border-radius:50%;background:#101214;color:#fff;
+    font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 3px #fff, 0 0 0 4.5px #101214;z-index:9}
 </style>
 </head>
 <body>
-  <div class="sheet">
-    <div class="pin" style="top:-12px;left:-12px">1</div>
+  <aside class="side">
+    <div class="brand mincho">みどり便</div>
+    <div class="brand-sub">観葉植物の定期便 — 月にひと鉢</div>
     <div class="steps">
-      <div class="step done"><div class="dot">✓</div>メール確認</div>
-      <div class="bar done"></div>
-      <div class="step now"><div class="dot">2</div>お届け先</div>
-      <div class="bar"></div>
-      <div class="step"><div class="dot">3</div>お支払い</div>
+      <div class="pin" style="top:-8px;right:-6px">1</div>
+      <div class="step done"><div class="mark">✓</div><div class="sname">メール確認</div></div>
+      <div class="step now"><div class="mark">2</div><div class="sname">お届け先</div></div>
+      <div class="step"><div class="mark">3</div><div class="sname">お支払い</div></div>
     </div>
-    <div class="left">全3画面 — <b>あと2画面</b>で完了します</div>
-    <h1>お届け先を確認してください</h1>
-    <div class="field" style="position:relative">
-      <div class="pin" style="top:-4px;right:-12px">2</div>
+    <div class="remain">全3画面 — <b>あと2画面</b>で完了します</div>
+  </aside>
+  <main class="form">
+    <h1 class="mincho">お届け先を確認してください</h1>
+    <div class="field">
+      <div class="pin" style="top:-6px;right:-44px">2</div>
       <label>郵便番号</label>
       <input value="150-0043">
     </div>
     <div class="field">
       <label>住所</label>
       <input class="auto" value="東京都渋谷区道玄坂1-2-3">
-      <div class="hint">郵便番号から自動入力しました。番地以降を確認してください</div>
+      <div class="hint">郵便番号から自動入力しました。番地から先を確認してください</div>
     </div>
     <div class="grid">
       <div class="field">
@@ -67,11 +90,11 @@
         <input placeholder="090-0000-0000">
       </div>
     </div>
-    <div class="actions" style="position:relative">
-      <div class="pin" style="top:-12px;right:-12px">3</div>
-      <button class="back">戻る</button>
-      <button class="next">次へ — お支払いへ進む</button>
+    <div class="actions">
+      <div class="pin" style="top:-12px;right:-44px">3</div>
+      <span class="back">戻る</span>
+      <button class="next">お支払いへ進む</button>
     </div>
-  </div>
+  </main>
 </body>
 </html>

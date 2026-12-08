@@ -4,86 +4,97 @@
 <meta charset="UTF-8">
 <title>客単価のデモ — 料金ページ</title>
 <style>
-  :root{
-    --bg:#101418; --ink:#eef2f6; --sub:#9aa7b4; --line:#2a3340;
-    --card:#1a212a; --reco:#223247; --accent:#4da3ff; --accent-deep:#2f7fd6;
-    --pin:#ff8a3d;
-  }
+  /* 題材: 工務店向け見積書クラウド。顧客が毎日触る紙の帳票(太枠・細罫・網掛け・承認印)の様式から設計。
+     トークン: 紙#ffffff / インク#1c1c1a / 太罫#1c1c1a / 細罫#cfc9bc / 伝票緑#175935 / 推奨行の地#eef4ea / 印の朱#b43c2a */
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--ink);width:1200px;height:560px;overflow:hidden}
-  .wrap{max-width:1080px;margin:0 auto;padding:38px 40px}
-  h1{font-size:28px;font-weight:800;text-align:center}
-  .lead{color:var(--sub);text-align:center;margin:8px 0 34px;font-size:15px}
-  .plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;align-items:stretch}
-  .plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 28px;position:relative;display:flex;flex-direction:column}
-  .plan.reco{background:var(--reco);border:2px solid var(--accent);transform:scale(1.04)}
-  .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#06121f;font-weight:800;font-size:13px;padding:5px 16px;border-radius:999px}
-  .pname{font-size:18px;font-weight:800}
-  .pdesc{color:var(--sub);font-size:13px;margin:6px 0 18px;min-height:36px}
-  .price{font-size:40px;font-weight:800;letter-spacing:-.02em}
-  .price small{font-size:15px;color:var(--sub);font-weight:600}
-  .was{color:#7fb8f0;font-size:14px;margin-top:4px;font-weight:600}
-  ul{list-style:none;margin:22px 0;display:flex;flex-direction:column;gap:11px;font-size:14px;flex:1}
-  li::before{content:"✓";color:var(--accent);font-weight:800;margin-right:9px}
-  li.off{color:#5c6873}
-  li.off::before{content:"—";color:#44505c}
-  .btn{padding:14px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;text-align:center}
-  .plan.reco .btn{background:var(--accent);border:none;color:#06121f;box-shadow:0 3px 0 var(--accent-deep)}
-  .radio{position:absolute;top:24px;right:24px;width:22px;height:22px;border-radius:50%;border:2px solid #44505c}
-  .plan.reco .radio{border-color:var(--accent);background:radial-gradient(circle at center,var(--accent) 0 55%,transparent 56%)}
-  .pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--pin);color:#1c0f04;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,138,61,.2);z-index:9}
+  :root{
+    --paper:#fff; --ink:#1c1c1a; --sub:#6b685f; --bold-rule:#1c1c1a; --thin-rule:#cfc9bc;
+    --green:#175935; --reco-bg:#eef4ea; --seal:#b43c2a;
+  }
+  body{width:1200px;height:505px;overflow:hidden;background:#f4f2ec;color:var(--ink);
+    font-family:"BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif}
+  .mincho{font-family:"BIZ UDPMincho Medium","Yu Mincho","Hiragino Mincho ProN",serif}
+  .sheet{width:1080px;margin:30px auto;background:var(--paper);border:2px solid var(--bold-rule);padding:30px 40px 24px}
+  .head{display:flex;align-items:baseline;gap:20px;border-bottom:3px double var(--bold-rule);padding-bottom:14px;margin-bottom:0}
+  h1{font-size:25px;letter-spacing:.22em;font-weight:600}
+  .head .app{font-size:13px;color:var(--sub)}
+  .head .trial{margin-left:auto;font-size:13px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse}
+  td{border-bottom:1px solid var(--thin-rule);vertical-align:middle;padding:18px 14px}
+  tr.plan{position:relative}
+  .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);display:inline-block;vertical-align:middle}
+  .radio.on{background:radial-gradient(circle at center, var(--green) 0 52%, transparent 53%);border-color:var(--green)}
+  .pname{font-size:17px;font-weight:700;letter-spacing:.04em}
+  .pdesc{font-size:12.5px;color:var(--sub);margin-top:4px}
+  .feats{font-size:13px;line-height:1.9}
+  .feats .off{color:#6f6c60}
+  .price{text-align:right;white-space:nowrap}
+  .price .yen{font-size:30px;letter-spacing:.02em}
+  .price small{font-size:12.5px;color:var(--sub)}
+  .act{text-align:right;white-space:nowrap;width:170px}
+  .link{font-size:13.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+  tr.reco{background:var(--reco-bg)}
+  tr.reco td{border-top:2px solid var(--green);border-bottom:2px solid var(--green);padding:26px 14px}
+  tr.reco .price .yen{font-size:44px;font-weight:600}
+  tr.reco .was{font-size:12.5px;color:var(--green);margin-top:4px}
+  .btn{display:inline-block;background:var(--green);color:#fff;font-size:15px;font-weight:700;
+    padding:13px 26px;border:none;cursor:pointer;font-family:inherit}
+  .seal{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;
+    border:2px solid var(--seal);color:var(--seal);font-size:14px;line-height:1.15;text-align:center;
+    transform:rotate(-6deg);margin-left:14px;vertical-align:middle;letter-spacing:.05em}
+  .pop{font-size:12.5px;color:var(--green);font-weight:700;margin-top:6px}
+  .note{font-size:12px;color:var(--sub);margin-top:14px}
+
+  .pin{position:absolute;width:28px;height:28px;border-radius:50%;background:#101214;color:#fff;
+    font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 3px #fff, 0 0 0 4.5px #101214;z-index:9}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>プランを選ぶ</h1>
-  <p class="lead">14日間の無料トライアル付き。期間中の解約は設定画面から1タップ。</p>
-  <div class="plans">
-    <div class="plan">
-      <div class="pin" style="top:-12px;left:-12px">1</div>
-      <div class="radio"></div>
-      <div class="pname">エンタープライズ</div>
-      <div class="pdesc">大規模チーム・監査要件のある組織向け</div>
-      <div class="price">¥29,800<small> /月</small></div>
-      <ul>
-        <li>メンバー無制限</li>
-        <li>SSO・監査ログ</li>
-        <li>専任サポート</li>
-        <li>SLA 99.9%</li>
-      </ul>
-      <div class="btn">営業に相談</div>
-    </div>
-    <div class="plan reco">
-      <div class="badge">いちばん選ばれています</div>
-      <div class="pin" style="top:-12px;right:-12px">2</div>
-      <div class="radio"></div>
-      <div class="pname">チーム</div>
-      <div class="pdesc">5〜30人のチームの標準プラン</div>
-      <div class="price">¥9,800<small> /月</small></div>
-      <div class="was">年払いなら月あたり ¥7,840</div>
-      <ul>
-        <li>メンバー30人まで</li>
-        <li>共有ダッシュボード</li>
-        <li>外部連携すべて</li>
-        <li>メールサポート</li>
-      </ul>
-      <div class="btn">このプランで始める</div>
-    </div>
-    <div class="plan">
-      <div class="pin" style="top:-12px;right:-12px">3</div>
-      <div class="radio"></div>
-      <div class="pname">チーム ライト</div>
-      <div class="pdesc">共有機能を絞った小規模向け</div>
-      <div class="price">¥8,800<small> /月</small></div>
-      <ul>
-        <li>メンバー10人まで</li>
-        <li>共有ダッシュボード</li>
-        <li class="off">外部連携(2件まで)</li>
-        <li class="off">サポートはFAQのみ</li>
-      </ul>
-      <div class="btn">このプランで始める</div>
-    </div>
+<div class="sheet">
+  <div class="head">
+    <h1 class="mincho">料金表</h1>
+    <div class="app">見積書クラウド ツクミ — 工務店・リフォーム業向け</div>
+    <div class="trial">14日間無料。期間中の解約は設定画面から1タップ。</div>
   </div>
+  <table>
+    <tr class="plan">
+      <td style="width:40px;position:relative"><div class="pin" style="top:50%;left:-54px;margin-top:-14px">1</div><span class="radio"></span></td>
+      <td style="width:240px">
+        <div class="pname">エンタープライズ</div>
+        <div class="pdesc">多拠点・監査要件のある会社向け</div>
+      </td>
+      <td class="feats">拠点・メンバー無制限 ／ SSO・監査ログ ／ 専任サポート ／ SLA 99.9%</td>
+      <td class="price"><span class="yen mincho">¥29,800</span><small> /月</small></td>
+      <td class="act"><a class="link" href="#">営業に相談する</a></td>
+    </tr>
+    <tr class="plan reco">
+      <td style="position:relative"><div class="pin" style="top:50%;left:-54px;margin-top:-14px">2</div><span class="radio on"></span></td>
+      <td>
+        <div class="pname">チーム<span class="seal mincho">標準</span></div>
+        <div class="pdesc">5〜30人の工務店の標準プラン</div>
+        <div class="pop">いちばん選ばれています</div>
+      </td>
+      <td class="feats">メンバー30人まで ／ 共有台帳 ／ 外部連携すべて ／ メールサポート</td>
+      <td class="price">
+        <span class="yen mincho">¥9,800</span><small> /月</small>
+        <div class="was">年払いなら月あたり ¥7,840</div>
+      </td>
+      <td class="act"><button class="btn">チームプランで始める</button></td>
+    </tr>
+    <tr class="plan">
+      <td style="position:relative"><div class="pin" style="top:50%;left:-54px;margin-top:-14px">3</div><span class="radio"></span></td>
+      <td>
+        <div class="pname">チーム ライト</div>
+        <div class="pdesc">共有機能を絞った小規模向け</div>
+      </td>
+      <td class="feats">メンバー10人まで ／ 共有台帳 ／ <span class="off">外部連携は2件まで ／ サポートはFAQのみ</span></td>
+      <td class="price"><span class="yen mincho">¥8,800</span><small> /月</small></td>
+      <td class="act"><a class="link" href="#">このプランにする</a></td>
+    </tr>
+  </table>
+  <div class="note">価格はすべて税別。プランはいつでも変更できます。</div>
 </div>
 </body>
 </html>
