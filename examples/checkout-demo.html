@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>完了率のデモ — 申込フォーム</title>
+<style>
+  :root{
+    --bg:#eef1f4; --surface:#fff; --ink:#20242a; --sub:#667080;
+    --accent:#0e7a5f; --accent-deep:#0a5c47; --line:#dde3ea; --pin:#c026d3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--ink);width:1200px;height:800px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sheet{width:640px;background:var(--surface);border-radius:20px;padding:44px 52px;box-shadow:0 10px 40px rgba(32,36,42,.12);position:relative}
+  .steps{display:flex;align-items:center;gap:0;margin-bottom:10px}
+  .step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sub)}
+  .dot{width:28px;height:28px;border-radius:50%;background:#e6ebf0;color:#8a94a2;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+  .step.done .dot{background:var(--accent);color:#fff}
+  .step.now .dot{background:#fff;border:3px solid var(--accent);color:var(--accent)}
+  .step.now{color:var(--ink)}
+  .bar{flex:1;height:3px;background:#e6ebf0;margin:0 10px}
+  .bar.done{background:var(--accent)}
+  .left{font-size:13px;color:var(--sub);margin-bottom:28px}
+  .left b{color:var(--accent-deep)}
+  h1{font-size:23px;font-weight:800;margin-bottom:22px}
+  .field{margin-bottom:18px}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+  input{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input.auto{background:#f0faf6;border-color:#bfe3d6}
+  .hint{font-size:12px;color:var(--accent-deep);margin-top:5px;font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .actions{display:flex;gap:14px;margin-top:30px;align-items:center}
+  .next{flex:1;padding:16px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--accent-deep)}
+  .back{padding:16px 22px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font-size:15px;font-weight:700;cursor:pointer}
+  .pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--pin);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(192,38,211,.18);z-index:9}
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="pin" style="top:-12px;left:-12px">1</div>
+    <div class="steps">
+      <div class="step done"><div class="dot">✓</div>メール確認</div>
+      <div class="bar done"></div>
+      <div class="step now"><div class="dot">2</div>お届け先</div>
+      <div class="bar"></div>
+      <div class="step"><div class="dot">3</div>お支払い</div>
+    </div>
+    <div class="left">全3画面 — <b>あと2画面</b>で完了します</div>
+    <h1>お届け先を確認してください</h1>
+    <div class="field" style="position:relative">
+      <div class="pin" style="top:-4px;right:-12px">2</div>
+      <label>郵便番号</label>
+      <input value="150-0043">
+    </div>
+    <div class="field">
+      <label>住所</label>
+      <input class="auto" value="東京都渋谷区道玄坂1-2-3">
+      <div class="hint">郵便番号から自動入力しました。番地以降を確認してください</div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>氏名</label>
+        <input class="auto" value="佐藤 花子">
+        <div class="hint">アカウント情報から自動入力</div>
+      </div>
+      <div class="field">
+        <label>電話番号</label>
+        <input placeholder="090-0000-0000">
+      </div>
+    </div>
+    <div class="actions" style="position:relative">
+      <div class="pin" style="top:-12px;right:-12px">3</div>
+      <button class="back">戻る</button>
+      <button class="next">次へ — お支払いへ進む</button>
+    </div>
+  </div>
+</body>
+</html>

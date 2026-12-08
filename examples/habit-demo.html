@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>継続・習慣化のデモ — 語学学習アプリ</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --surface:#ffffff; --ink:#1f2328; --sub:#5b6168;
+    --accent:#e8710a; --accent-deep:#b55607; --gold:#f2b705;
+    --line:#e3ded4; --good:#2e7d4f;
+    --pin:#1d4ed8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;background:var(--bg);color:var(--ink);width:1200px;height:540px;overflow:hidden}
+  .app{display:grid;grid-template-columns:280px 1fr;height:540px}
+  .side{background:#26211a;color:#efe9df;padding:36px 28px;display:flex;flex-direction:column;gap:8px}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.06em;margin-bottom:28px}
+  .logo span{color:var(--gold)}
+  .nav{display:flex;flex-direction:column;gap:4px;font-size:15px}
+  .nav a{color:#bdb4a5;text-decoration:none;padding:11px 14px;border-radius:10px}
+  .nav a.on{background:#3a332a;color:#fff;font-weight:700}
+  .main{padding:40px 48px;position:relative}
+  h1{font-size:26px;font-weight:800;margin-bottom:4px}
+  .date{color:var(--sub);font-size:14px;margin-bottom:28px}
+  .row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 28px;position:relative;box-shadow:0 1px 2px rgba(31,35,40,.05)}
+
+  /* 保有進捗: 星バー */
+  .stars-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .stars-head b{font-size:17px}
+  .stars-head small{color:var(--sub);font-size:13px}
+  .starbar{display:flex;gap:9px;margin-bottom:12px}
+  .star{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px dashed #d8d0c0;color:#cfc6b4;background:#faf8f3}
+  .star.fill{border:2px solid var(--gold);background:linear-gradient(180deg,#ffd84d,#f2b705);color:#7a5a00;box-shadow:0 2px 6px rgba(242,183,5,.35)}
+  .stars-note{font-size:13px;color:var(--sub)}
+  .stars-note b{color:var(--accent-deep)}
+
+  /* 目標勾配 */
+  .goal{position:relative;margin-top:20px;background:#fdf3e7;border:1px solid #f3ddbf;border-radius:12px;padding:14px 18px;font-size:15px;display:flex;align-items:center;gap:12px}
+  .goal .big{font-size:22px;font-weight:800;color:var(--accent-deep)}
+
+  /* ストリーク */
+  .streak-num{font-size:56px;font-weight:800;line-height:1;color:var(--accent)}
+  .streak-label{font-size:15px;color:var(--sub);margin-top:6px}
+  .week{display:flex;gap:8px;margin-top:18px}
+  .day{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#f1ede4;color:#a39a89}
+  .day.hit{background:var(--accent);color:#fff}
+  .day.today{outline:3px solid var(--accent-deep);outline-offset:2px;background:#fff;color:var(--accent-deep)}
+  .freeze{position:relative;margin-top:18px;display:flex;align-items:center;gap:10px;font-size:14px;background:#eef4ff;border:1px solid #cdddfb;color:#1e40af;border-radius:10px;padding:10px 14px;font-weight:600}
+
+  .cta{margin-top:24px;width:100%;padding:16px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--accent-deep)}
+
+  /* annotation pins */
+  .pin{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--pin);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(29,78,216,.18);z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">単語<span>トレ</span></div>
+    <nav class="nav">
+      <a class="on" href="#">今日の学習</a>
+      <a href="#">単語帳</a>
+      <a href="#">実力テスト</a>
+      <a href="#">設定</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <h1>おかえりなさい、佐藤さん</h1>
+    <div class="date">12月8日(火) 今日の学習</div>
+    <div class="row">
+      <section class="card">
+        <div class="pin" style="top:-12px;left:-12px">1</div>
+        <div class="stars-head"><b>ウィークリースター</b><small>7個で今週のボーナス単語帳</small></div>
+        <div class="starbar">
+          <div class="star fill">★</div>
+          <div class="star fill">★</div>
+          <div class="star">★</div>
+          <div class="star">★</div>
+          <div class="star">★</div>
+          <div class="star">★</div>
+          <div class="star">★</div>
+        </div>
+        <div class="stars-note"><b>登録ボーナスで★2個進呈済み。</b>1レッスン完了ごとに★1個たまります。</div>
+        <div class="goal">
+          <div class="pin" style="top:-12px;right:-12px;left:auto">2</div>
+          <span class="big">あと2回</span><span>のレッスンで今週のボーナスに届きます</span>
+        </div>
+        <button class="cta">今日のレッスンを始める(5分)</button>
+      </section>
+      <section class="card">
+        <div class="pin" style="top:-12px;left:-12px">3</div>
+        <div class="streak-num">34日</div>
+        <div class="streak-label">連続学習中。今日やらないと34日の記録が0に戻ります</div>
+        <div class="week">
+          <div class="day hit">水</div><div class="day hit">木</div><div class="day hit">金</div>
+          <div class="day hit">土</div><div class="day hit">日</div><div class="day hit">月</div>
+          <div class="day today">火</div>
+        </div>
+        <div class="freeze"><span>🧊</span>フリーズ残り2回 — 休んでも記録を1日守れます<div class="pin" style="top:-12px;right:-12px;left:auto">4</div></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
